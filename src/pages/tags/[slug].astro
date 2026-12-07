@@ -1,0 +1,68 @@
+---
+import '@styles/main.scss';
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import { formatDate, generateSlug } from '../../scripts/common';
+
+export const getStaticPaths = (async () => {
+  const notes = await getCollection('notes', ({ data }) => !data.isDraft);
+  const tags = new Map<string, string>();
+
+  for (const note of notes) {
+    for (const tag of note.data.tags) {
+      tags.set(generateSlug(tag), tag);
+    }
+  }
+
+  return [...tags].map(([slug, tag]) => ({
+    params: { slug },
+    props: { tag },
+  }));
+}) satisfies GetStaticPaths;
+
+const { tag } = Astro.props;
+const slug = generateSlug(tag);
+const notes = await getCollection(
+  'notes',
+  ({ data }) =>
+    !data.isDraft && data.tags.some((noteTag) => generateSlug(noteTag) === slug)
+);
+const notesWithContent = await Promise.all(
+  notes.map(async (note) => ({
+    note,
+    Content: (await render(note)).Content,
+  }))
+);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <header>
+      <h1>Notes tagged "{tag}"</h1>
+    </header>
+    <main>
+      {notesWithContent.map(({ note, Content }) => (
+        <article>
+          <h2>{note.data.title}</h2>
+          <p>{formatDate(note.data.date)}</p>
+          <Content />
+          <p>
+            Tags:{' '}
+            {note.data.tags.map((tag, index) => (
+              <>
+                {index > 0 && ', '}
+                <a href={`/tags/${generateSlug(tag)}/`}>{tag}</a>
+              </>
+            ))}
+          </p>
+        </article>
+      ))}
+    </main>
+    <footer>
+      <p>Evgenii Grigorev © 2026</p>
+    </footer>
+  </body>
+</html>

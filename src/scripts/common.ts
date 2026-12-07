@@ -5,3 +5,23 @@ export const formatDate = (date: Date): string => {
     day: "numeric",
   });
 };
+
+export const generateSlug = (term: string): string => {
+  return term
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w\-]+/g, "")
+    .replace(/\-\-+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
+};
+
+// export const sortPostsDesc = (posts: Post[]): Post[] => {
+//   return posts.sort((prev: Post, next: Post) =>
+//     new Date(prev.data.date).getTime() < new Date(next.data.date).getTime()
+//       ? 1
+//       : -1,
+//   );
+// };

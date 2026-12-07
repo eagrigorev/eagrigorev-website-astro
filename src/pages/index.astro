@@ -1,4 +1,47 @@
 ---
+import '@styles/main.scss';
+import { formatDate, generateSlug } from '../scripts/common';
+import { getCollection, render } from 'astro:content';
+
+const notes = await getCollection('notes', ({ data }) => !data.isDraft);
+const notesWithContent = await Promise.all(
+  notes.map(async (note) => ({
+    note,
+    Content: (await render(note)).Content,
+  }))
+);
 ---
 
-<p>TEST</p>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <header>
+      <h1>Gardens & Ruins</h1>
+    </header>
+    <main>
+      <div>
+        {notesWithContent.map(({ note, Content }) => (
+          <article>
+            <h2>{note.data.title}</h2>
+            <p>{formatDate(note.data.date)}</p>
+            <Content />
+            <p>
+              Tags:{' '}
+              {note.data.tags.map((tag, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <a href={`/tags/${generateSlug(tag)}/`}>{tag}</a>
+                </>
+              ))}
+            </p>
+          </article>
+        ))}
+      </div>
+    </main>
+    <footer>
+      <p>Evgenii Grigorev © 2026</p>
+    </footer>
+  </body>
+</html>
