@@ -1,15 +1,15 @@
 ---
 import '@styles/main.scss';
 import type { GetStaticPaths } from 'astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import { formatDate, generateSlug } from '../../scripts/common';
+import { allPostsSorted } from '@scripts/getPosts';
 
 export const getStaticPaths = (async () => {
-  const notes = await getCollection('notes', ({ data }) => !data.isDraft);
   const tags = new Map<string, string>();
 
-  for (const note of notes) {
-    for (const tag of note.data.tags) {
+  for (const post of allPostsSorted) {
+    for (const tag of post.data.tags) {
       tags.set(generateSlug(tag), tag);
     }
   }
@@ -22,15 +22,13 @@ export const getStaticPaths = (async () => {
 
 const { tag } = Astro.props;
 const slug = generateSlug(tag);
-const notes = await getCollection(
-  'notes',
-  ({ data }) =>
-    !data.isDraft && data.tags.some((noteTag) => generateSlug(noteTag) === slug)
+const tagPosts = allPostsSorted.filter((post) =>
+  post.data.tags.some((noteTag) => generateSlug(noteTag) === slug)
 );
-const notesWithContent = await Promise.all(
-  notes.map(async (note) => ({
-    note,
-    Content: (await render(note)).Content,
+const tagPostsWithContent = await Promise.all(
+  tagPosts.map(async (tagPost) => ({
+    tagPost,
+    Content: (await render(tagPost)).Content,
   }))
 );
 ---
@@ -44,14 +42,14 @@ const notesWithContent = await Promise.all(
       <h1>Notes tagged "{tag}"</h1>
     </header>
     <main>
-      {notesWithContent.map(({ note, Content }) => (
+      {tagPostsWithContent.map(({ tagPost, Content }) => (
         <article>
-          <h2>{note.data.title}</h2>
-          <p>{formatDate(note.data.date)}</p>
+          <h2>{tagPost.data.title}</h2>
+          <p>{formatDate(tagPost.data.date)}</p>
           <Content />
           <p>
             Tags:{' '}
-            {note.data.tags.map((tag, index) => (
+            {tagPost.data.tags.map((tag, index) => (
               <>
                 {index > 0 && ', '}
                 <a href={`/tags/${generateSlug(tag)}/`}>{tag}</a>

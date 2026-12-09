@@ -1,13 +1,13 @@
 ---
 import '@styles/main.scss';
 import { formatDate, generateSlug } from '../scripts/common';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { allPostsSorted } from '@scripts/getPosts';
 
-const notes = await getCollection('notes', ({ data }) => !data.isDraft);
-const notesWithContent = await Promise.all(
-  notes.map(async (note) => ({
-    note,
-    Content: (await render(note)).Content,
+const allPostsWithContent = await Promise.all(
+  allPostsSorted.map(async (post) => ({
+    post,
+    Content: (await render(post)).Content,
   }))
 );
 ---
@@ -22,14 +22,14 @@ const notesWithContent = await Promise.all(
     </header>
     <main>
       <div>
-        {notesWithContent.map(({ note, Content }) => (
+        {allPostsWithContent.map(({ post, Content }) => (
           <article>
-            <h2>{note.data.title}</h2>
-            <p>{formatDate(note.data.date)}</p>
+            <h2>{post.data.title}</h2>
+            <p>{formatDate(post.data.date)}</p>
             <Content />
             <p>
               Tags:{' '}
-              {note.data.tags.map((tag, index) => (
+              {post.data.tags.map((tag, index) => (
                 <>
                   {index > 0 && ', '}
                   <a href={`/tags/${generateSlug(tag)}/`}>{tag}</a>
