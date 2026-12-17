@@ -1,4 +1,4 @@
-import type { Post } from "@utils/types";
+import type { DatedEntry } from "@utils/types";
 
 export const formatDate = (date: Date): string => {
   return new Date(date).toLocaleDateString("en-US", {
@@ -20,10 +20,13 @@ export const generateSlug = (term: string): string => {
     .replace(/-+$/, "");
 };
 
-export const sortPostsDesc = (posts: Post[]): Post[] => {
-  return posts.sort((prev: Post, next: Post) =>
-    new Date(prev.data.date).getTime() < new Date(next.data.date).getTime()
-      ? 1
-      : -1,
-  );
-};
+export const sortPostsDesc = <T extends DatedEntry>(posts: readonly T[]): T[] =>
+  [...posts].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// export const sortPostsDesc = (posts: Post[]): Post[] => {
+//   return posts.sort((prev: Post, next: Post) =>
+//     new Date(prev.data.date).getTime() < new Date(next.data.date).getTime()
+//       ? 1
+//       : -1,
+//   );
+// };

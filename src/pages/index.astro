@@ -1,19 +1,47 @@
 ---
-import type { Post } from '@utils/types';
-import { SITE_INFO } from '@utils/const';
-import { getSortedPosts } from '@scripts/getPosts';
-import SiteWrapper from '@layouts/SiteWrapper.astro';
-import PostGrid from '@components/posts/PostGrid.astro';
-import RandomPost from '@components/posts/RandomPost.astro';
+import '@styles/main.scss';
+import { formatDate, generateSlug } from '../scripts/common';
+import { render } from 'astro:content';
+import { allPostsSorted } from '@scripts/getPosts';
 
-const recentPosts: Post[] = await getSortedPosts().then((response: Post[]) =>
-  response.slice(0, 6)
+const allPostsWithContent = await Promise.all(
+  allPostsSorted.map(async (post) => ({
+    post,
+    Content: (await render(post)).Content,
+  }))
 );
-
-// TODO: Add links
 ---
 
-<SiteWrapper pageTitle={SITE_INFO.TITLE}>
-  <PostGrid posts={recentPosts} />
-  <RandomPost />
-</SiteWrapper>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <header>
+      <h1>Gardens & Ruins</h1>
+    </header>
+    <main>
+      <div>
+        {allPostsWithContent.map(({ post, Content }) => (
+          <article>
+            <h2>{post.data.title}</h2>
+            <p>{formatDate(post.data.date)}</p>
+            <Content />
+            <p>
+              Tags:{' '}
+              {post.data.tags.map((tag, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <a href={`/tags/${generateSlug(tag)}/`}>{tag}</a>
+                </>
+              ))}
+            </p>
+          </article>
+        ))}
+      </div>
+    </main>
+    <footer>
+      <p>Evgenii Grigorev © 2026</p>
+    </footer>
+  </body>
+</html>
