@@ -1,0 +1,41 @@
+---
+import '@styles/main.scss';
+import { generateSlug } from '../../scripts/common';
+import { allPostsSorted } from '@scripts/getPosts';
+
+const tags = new Map<string, string>();
+
+for (const post of allPostsSorted) {
+  for (const tag of post.data.tags) {
+    const slug = generateSlug(tag);
+    if (slug && !tags.has(slug)) {
+      tags.set(slug, tag);
+    }
+  }
+}
+
+const uniqueTags = [...tags].sort(([, a], [, b]) => a.localeCompare(b));
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <header>
+      <h1>Tags</h1>
+    </header>
+    <main>
+      <ul>
+        {uniqueTags.map(([slug, tag]) => (
+          <li>
+            <a href={`/tags/${slug}/`}>{tag}</a>
+          </li>
+        ))}
+      </ul>
+    </main>
+    <footer>
+      <p>Evgenii Grigorev © 2026</p>
+    </footer>
+  </body>
+</html>
