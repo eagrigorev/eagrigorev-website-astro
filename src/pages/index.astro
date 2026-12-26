@@ -1,8 +1,8 @@
 ---
-import '@styles/main.scss';
 import { formatDate, generateSlug } from '../scripts/common';
 import { render } from 'astro:content';
 import { allPostsSorted } from '@scripts/getPosts';
+import SiteWrapper from '@layouts/SiteWrapper.astro';
 
 const allPostsWithContent = await Promise.all(
   allPostsSorted.map(async (post) => ({
@@ -12,36 +12,33 @@ const allPostsWithContent = await Promise.all(
 );
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-  </head>
-  <body>
-    <header>
-      <h1>Gardens & Ruins</h1>
-    </header>
-    <main>
-      <div>
-        {allPostsWithContent.map(({ post, Content }) => (
-          <article>
-            <h2>{post.data.title}</h2>
-            <p>{formatDate(post.data.date)}</p>
-            <Content />
-            <p>
-              Tags:{' '}
-              {post.data.tags.map((tag, index) => (
-                <>
-                  {index > 0 && ', '}
-                  <a href={`/tags/${generateSlug(tag)}/`}>{tag}</a>
-                </>
-              ))}
-            </p>
-          </article>
-        ))}
-      </div>
-    </main>
-    <footer>
-      <p>Evgenii Grigorev © 2026</p>
-    </footer>
-  </body>
-</html>
+<SiteWrapper>
+  <div>
+    {allPostsWithContent.map(({ post, Content }) => (
+      <article>
+        <h2>{post.data.title}</h2>
+        <p>{formatDate(post.data.date)}</p>
+        <Content />
+        <p class="tags">
+          Tags:{' '}
+          {post.data.tags.map((tag, index) => (
+            <>
+              {index > 0 && ', '}
+              <a href={`/tags/${generateSlug(tag)}/`}>{tag}</a>
+            </>
+          ))}
+        </p>
+      </article>
+    ))}
+  </div>
+</SiteWrapper>
+
+<style lang="scss">
+  @use '../styles/partials/typography' as *;
+
+  .tags {
+    @include text-sans-serif-secondary;
+    color: var(--color-muted);
+    font-size: 14px;
+  }
+</style>
