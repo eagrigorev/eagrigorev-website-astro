@@ -1,0 +1,21 @@
+:root {
+  /* Colors */
+  --color-text: #222;
+  --color-bg: #f9f9f7;
+  --color-muted: #6b6b6b;
+}
+
+/* Fonts */
+@mixin text-serif-primary {
+  font-family: "Libre Caslon Text Variable", serif;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+@mixin text-sans-serif-secondary {
+  font-family: "Inter Variable", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
